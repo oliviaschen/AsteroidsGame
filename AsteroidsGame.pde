@@ -2,8 +2,10 @@ Spaceship ship;
 Star[] stars = new Star[100];
 
 boolean thrusting = false;
+int health = 3;
 
 ArrayList<Asteroid> asteroids;
+ArrayList<Bullet> bullets;
 
 public void setup()
 {
@@ -22,7 +24,15 @@ public void setup()
   {
     asteroids.add(new Asteroid());
   }
+  bullets = new ArrayList<Bullet>();
 }
+
+
+  
+
+  
+
+
 
 public void draw()
 {
@@ -34,32 +44,77 @@ public void draw()
     stars[i].show();
   }
 
+  // health display
+  fill(255);
+  textSize(20);
+  text("Health: " + health, 20, 30);
+
   // ship
   ship.thrusting = thrusting;
   ship.move();
   ship.show();
 
   // asteroids
-  for(int i = asteroids.size() - 1; i >= 0; i--)
-  {
+for(int i = asteroids.size() - 1; i >= 0; i--)
+{
     Asteroid a = asteroids.get(i);
 
-    float distance = dist(
-      (float)ship.getX(),
-      (float)ship.getY(),
-      (float)a.getX(),
-      (float)a.getY()
-    );
+    boolean asteroidDestroyed = false;
 
-    if(distance < 20)
+    for(int j = bullets.size() - 1; j >= 0; j--)
     {
-      asteroids.remove(i);
+        Bullet b = bullets.get(j);
+
+        float bulletDistance = dist(
+            (float)b.getX(),
+            (float)b.getY(),
+            (float)a.getX(),
+            (float)a.getY()
+        );
+
+        if(bulletDistance < 20)
+        {
+            asteroids.remove(i);
+            bullets.remove(j);
+
+            asteroidDestroyed = true;
+            break;
+        }
     }
-    else
+
+    if(!asteroidDestroyed)
     {
-      a.move();
-      a.show();
+        float shipDistance = dist(
+            (float)ship.getX(),
+            (float)ship.getY(),
+            (float)a.getX(),
+            (float)a.getY()
+        );
+
+        if(shipDistance < 20)
+        {
+            asteroids.remove(i);
+            health--;
+        }
+        else
+        {
+            a.move();
+            a.show();
+        }
     }
+}
+
+
+    
+  
+
+  // bullets
+  for(int j = bullets.size() - 1; j >= 0; j--)
+  {
+    Bullet b = bullets.get(j);
+
+    b.move();
+    b.show();
   }
 }
 
@@ -94,6 +149,12 @@ public void keyPressed()
   if(key == ' ')
   {
     ship.stopShip();
+  }
+  
+  if(key == 'f' || key == 'F')
+  {
+    bullets.add(new Bullet(ship, -25));
+    bullets.add(new Bullet(ship, 25));
   }
 }
 
