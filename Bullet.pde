@@ -22,7 +22,7 @@ class Bullet extends Floater
         Math.sin(radians + Math.PI/2);
         
         accelerate(6.0);
-        println(theShip.getDirection());
+        //println(theShip.getDirection());
   }
   
   public double getDirection()
